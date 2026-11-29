@@ -68,7 +68,7 @@ public class GitHubConfigurationClient {
                 + "/contents/"
                 + path;
 
-        HttpRequest request = HttpRequest.newBuilder()
+        HttpRequest request = GitHubAuth.apply(HttpRequest.newBuilder())
                 .uri(URI.create(apiUrl))
                 .timeout(Duration.ofSeconds(10))
                 .header("Accept", "application/vnd.github+json")

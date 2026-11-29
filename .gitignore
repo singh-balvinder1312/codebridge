@@ -28,4 +28,34 @@
 Thumbs.db
 
 
+# personal notes
+secrets.txt
+config/local-credentials.properties
+any-other-personal-file.md
+# Backend running scripts
+*run-backend*
+run-backend.sh
+run-backend.bat
+run-backend.cmd
+
+# Frontend running scripts
+*run-frontend*
+run-frontend.sh
+run-frontend.bat
+run-frontend.cmd
+
+# Cloud markdown documentation files
+*cloud*.md
+cloud/
+
+# Claude AI outputs and text files
+*claude*
+claude-outputs/
+claude*.txt
+claude*.md
+
+
+
+
+
 **/http-client.private.env.json
