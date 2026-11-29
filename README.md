@@ -51,6 +51,13 @@ npm run dev:mock
 The UI then runs on built-in sample data, which is handy for working on the UI or for a
 demo when Java isn't available.
 
+### Sign in with GitHub (OAuth 2.0, Iteration 3)
+
+Register a GitHub OAuth App, put its client id/secret in the git-ignored
+`backend/application-local.properties`, then start the frontend with `run-frontend-oauth.cmd`
+(`npm run dev:oauth`). Full steps, plus the optional `GITHUB_TOKEN` for higher GitHub rate
+limits: [docs/ITERATION3_OAUTH_SETUP.md](docs/ITERATION3_OAUTH_SETUP.md).
+
 ## Backend profiles
 
 | Profile          | Database               | How to run                                                           |

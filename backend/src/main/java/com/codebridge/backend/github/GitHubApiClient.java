@@ -43,7 +43,7 @@ public class GitHubApiClient {
 
         requestFactory.setReadTimeout(Duration.ofSeconds(10));
 
-        return RestClient.builder()
+        RestClient.Builder builder = RestClient.builder()
                 .baseUrl("https://api.github.com")
                 .requestFactory(requestFactory)
                 .defaultHeader(
@@ -53,8 +53,14 @@ public class GitHubApiClient {
                 .defaultHeader(
                         "X-GitHub-Api-Version",
                         "2022-11-28"
-                )
-                .build();
+                );
+
+        String token = GitHubAuth.token();
+        if (token != null) {
+            builder.defaultHeader("Authorization", "Bearer " + token);
+        }
+
+        return builder.build();
     }
 
     public GitHubRepositoryMetadata getRepositoryMetadata(

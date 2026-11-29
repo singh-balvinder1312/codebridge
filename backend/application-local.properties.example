@@ -1,0 +1,13 @@
+# Copy this file to backend/application-local.properties (gitignored) and fill in
+# the values from your GitHub OAuth App:
+#   GitHub -> Settings -> Developer settings -> OAuth Apps -> New OAuth App
+#     Homepage URL:               http://localhost:5173
+#     Authorization callback URL: http://localhost:5173/login/oauth2/code/github
+#
+# Never commit the real file. With no client-id here, OAuth stays off and the
+# app keeps using HTTP Basic (demo / demo123) exactly as before.
+
+spring.security.oauth2.client.registration.github.client-id=YOUR_GITHUB_CLIENT_ID
+spring.security.oauth2.client.registration.github.client-secret=YOUR_GITHUB_CLIENT_SECRET
+spring.security.oauth2.client.registration.github.scope=read:user
+spring.security.oauth2.client.registration.github.redirect-uri=http://localhost:5173/login/oauth2/code/github

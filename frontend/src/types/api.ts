@@ -115,3 +115,37 @@ export interface CsrfTokenResponse {
   headerName: string;
   parameterName: string;
 }
+
+/** GET /api/auth/me — Iteration 3 sign-in status. */
+export interface AuthStatus {
+  authenticated: boolean;
+  /** "oauth2" (GitHub), "basic" (demo login via the dev proxy), or null when signed out. */
+  method: "oauth2" | "basic" | null;
+  name: string | null;
+  login: string | null;
+  avatarUrl: string | null;
+  /** True when the backend has a GitHub OAuth app configured. */
+  oauth2Enabled: boolean;
+  /** Where to send the browser to start GitHub sign-in, e.g. /oauth2/authorization/github. */
+  loginUrl: string | null;
+}
+
+/** dto/CompatibilityRecommendation.java */
+export interface CompatibilityRecommendation {
+  category: string;
+  priority: "HIGH" | "MEDIUM" | "LOW" | string;
+  finding: string;
+  recommendedAction: string;
+}
+
+/** dto/CompatibilityComparisonResponse.java — POST /api/compatibility/compare (Iteration 3) */
+export interface CompatibilityComparisonResponse {
+  assessment: "REVIEW_REQUIRED" | "NO_ISSUES_DETECTED" | "INSUFFICIENT_DATA";
+  explanation: string;
+  coverage: "INSUFFICIENT" | "PARTIAL" | "SUPPORTED_CHECKS_COMPLETED";
+  coverageExplanation: string;
+  maven: MavenComparisonResponse;
+  configuration: { reviewCount: number } & Record<string, unknown>;
+  code: { potentialCollisionCount: number } & Record<string, unknown>;
+  recommendations: CompatibilityRecommendation[];
+}

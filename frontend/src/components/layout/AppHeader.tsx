@@ -1,4 +1,5 @@
 import AppBar from "@mui/material/AppBar";
+import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
@@ -9,10 +10,12 @@ import Typography from "@mui/material/Typography";
 import { useColorScheme } from "@mui/material/styles";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
+import LogoutIcon from "@mui/icons-material/Logout";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { useBackendHealth, type HealthStatus } from "@/hooks/useBackendHealth";
 import { USE_MOCK } from "@/api/codebridge";
 import logoMark from "@/assets/codebridge-mark.png";
+import type { AuthStatus } from "@/types/api";
 
 const HEALTH_LABEL: Record<HealthStatus, string> = {
   checking: "Checking backend…",
@@ -26,7 +29,13 @@ const HEALTH_COLOR: Record<HealthStatus, string> = {
   offline: "error.light",
 };
 
-export function AppHeader() {
+interface AppHeaderProps {
+  auth?: AuthStatus | null;
+  onSignOut?: () => Promise<void>;
+}
+
+export function AppHeader({ auth, onSignOut }: AppHeaderProps = {}) {
+  const signedInWithGitHub = auth?.authenticated && auth.method === "oauth2";
   const { status, recheck } = useBackendHealth();
   const { mode, systemMode, setMode } = useColorScheme();
   const resolvedMode = mode === "system" ? systemMode : mode;
@@ -91,6 +100,29 @@ export function AppHeader() {
               sx={{ color: "inherit", borderColor: "rgba(255,255,255,0.5)" }}
             />
           </Tooltip>
+
+          {auth?.authenticated && (
+            <Tooltip title={signedInWithGitHub ? `Signed in with GitHub as @${auth.login}` : `Signed in as ${auth.login} (HTTP Basic demo login)`}>
+              <Chip
+                size="small"
+                avatar={<Avatar alt={auth.login ?? ""} src={auth.avatarUrl ?? undefined}>{(auth.login ?? "?").charAt(0).toUpperCase()}</Avatar>}
+                label={
+                  <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>
+                    {signedInWithGitHub ? `@${auth.login}` : `${auth.login} · Basic`}
+                  </Box>
+                }
+                sx={{ color: "inherit", bgcolor: "rgba(255,255,255,0.15)" }}
+              />
+            </Tooltip>
+          )}
+
+          {signedInWithGitHub && onSignOut && (
+            <Tooltip title="Sign out">
+              <IconButton color="inherit" onClick={() => void onSignOut()} aria-label="Sign out">
+                <LogoutIcon />
+              </IconButton>
+            </Tooltip>
+          )}
 
           <Tooltip title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
             <IconButton

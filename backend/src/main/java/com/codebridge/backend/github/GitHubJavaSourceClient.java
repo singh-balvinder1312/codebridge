@@ -60,7 +60,7 @@ public class GitHubJavaSourceClient {
                         + sha
         );
 
-        HttpRequest request = HttpRequest.newBuilder()
+        HttpRequest request = GitHubAuth.apply(HttpRequest.newBuilder())
                 .uri(uri)
                 .timeout(Duration.ofSeconds(10))
                 .header("Accept", "application/vnd.github+json")

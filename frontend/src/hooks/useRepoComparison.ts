@@ -3,7 +3,11 @@ import axios from "axios";
 import { codebridgeApi } from "@/api/codebridge";
 import { getErrorMessage } from "@/api/client";
 import { toGitHubUrl, type RepoSlug } from "@/lib/repo";
-import type { GitHubRepositoryMetadata, MavenComparisonResponse } from "@/types/api";
+import type {
+  CompatibilityComparisonResponse,
+  GitHubRepositoryMetadata,
+  MavenComparisonResponse,
+} from "@/types/api";
 
 export type ComparisonStatus = "idle" | "loading" | "success" | "error";
 
@@ -18,6 +22,9 @@ export interface ComparisonResult {
   existing: RepoSide;
   incoming: RepoSide;
   maven: MavenComparisonResponse;
+  /** Iteration 3 compatibility assessment; null when that analysis failed (non-fatal). */
+  compatibility: CompatibilityComparisonResponse | null;
+  compatibilityError: string | null;
   completedAt: Date;
 }
 
@@ -56,16 +63,16 @@ export function useRepoComparison() {
 
     setState((prev) => ({ ...prev, status: "loading", error: null }));
 
-    const [mavenResult, existingMeta, incomingMeta] = await Promise.allSettled([
-      codebridgeApi.compareMaven(
-        {
-          existingRepositoryUrl: toGitHubUrl(existing),
-          incomingRepositoryUrl: toGitHubUrl(incoming),
-        },
-        signal,
-      ),
+    const request = {
+      existingRepositoryUrl: toGitHubUrl(existing),
+      incomingRepositoryUrl: toGitHubUrl(incoming),
+    };
+
+    const [mavenResult, existingMeta, incomingMeta, compatibilityResult] = await Promise.allSettled([
+      codebridgeApi.compareMaven(request, signal),
       codebridgeApi.getRepository(existing, signal),
       codebridgeApi.getRepository(incoming, signal),
+      codebridgeApi.compareCompatibility(request, signal),
     ]);
 
     if (signal.aborted) return;
@@ -92,6 +99,9 @@ export function useRepoComparison() {
         existing: side(existing, existingMeta),
         incoming: side(incoming, incomingMeta),
         maven: mavenResult.value,
+        compatibility: compatibilityResult.status === "fulfilled" ? compatibilityResult.value : null,
+        compatibilityError:
+          compatibilityResult.status === "rejected" ? getErrorMessage(compatibilityResult.reason) : null,
         completedAt: new Date(),
       },
     });

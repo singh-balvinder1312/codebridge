@@ -1,4 +1,6 @@
 import type {
+  AuthStatus,
+  CompatibilityComparisonResponse,
   GitHubRepositoryMetadata,
   MavenComparisonRequest,
   MavenComparisonResponse,
@@ -36,6 +38,38 @@ const SAMPLE_CONFLICTS: MavenDependencyConflict[] = [
 let projects: Project[] = [];
 
 export const mockApi = {
+  async me(): Promise<AuthStatus> {
+    return delay<AuthStatus>(
+      { authenticated: true, method: "basic", name: "Demo user", login: "demo", avatarUrl: null, oauth2Enabled: false, loginUrl: null },
+      100,
+    );
+  },
+
+  async logout(): Promise<void> {
+    return delay(undefined, 100);
+  },
+
+  async compareCompatibility(request: MavenComparisonRequest, signal?: AbortSignal): Promise<CompatibilityComparisonResponse> {
+    const maven = await mockApi.compareMaven(request, signal);
+    return delay<CompatibilityComparisonResponse>(
+      {
+        assessment: "REVIEW_REQUIRED",
+        explanation: "Potential integration issues were detected in the Maven, configuration, or Java source analysis.",
+        coverage: "PARTIAL",
+        coverageExplanation: "Some supported checks could not be completed. (mock)",
+        maven,
+        configuration: { reviewCount: 1 },
+        code: { potentialCollisionCount: 0 },
+        recommendations: [
+          { category: "MAVEN", priority: "HIGH", finding: "Different declared versions of org.slf4j:slf4j-api.", recommendedAction: "Select a version supported by both applications and run integration tests." },
+          { category: "CONFIGURATION", priority: "MEDIUM", finding: "server.port differs between the repositories.", recommendedAction: "Decide which port the merged application should use." },
+        ],
+      },
+      200,
+      signal,
+    );
+  },
+
   async health(): Promise<string> {
     return delay("CodeBridge Backend is Running! (mock)", 150);
   },

@@ -8,6 +8,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { RepoCard } from "@/components/compare/RepoCard";
 import { SummaryStats } from "@/components/compare/SummaryStats";
 import { ConflictTable } from "@/components/compare/ConflictTable";
+import { CompatibilityPanel } from "@/components/compare/CompatibilityPanel";
 import { toSlugString } from "@/lib/repo";
 import type { ComparisonResult } from "@/hooks/useRepoComparison";
 import type { ConflictSeverity } from "@/types/api";
@@ -53,6 +54,8 @@ export function ComparisonResults({ result }: ComparisonResultsProps) {
           </Avatar>
           <RepoCard side={incoming} role="B" label="Incoming" dependencyCount={maven.incomingDependencyCount} />
         </Box>
+
+        <CompatibilityPanel compatibility={result.compatibility} error={result.compatibilityError} />
 
         <SummaryStats summary={summary} total={total} activeSeverity={severity} onSelectSeverity={setSeverity} />
 

@@ -94,7 +94,7 @@ export function getErrorMessage(error: unknown): string {
 
     switch (status) {
       case 401:
-        return "The backend rejected the login. Check BACKEND_USERNAME / BACKEND_PASSWORD in frontend/.env.";
+        return "You are not signed in, or your session expired. Sign in with GitHub again (OAuth mode) or check BACKEND_USERNAME / BACKEND_PASSWORD in frontend/.env (Basic mode).";
       case 403:
         return "Request blocked by the backend (CSRF or permissions).";
       case 404:
